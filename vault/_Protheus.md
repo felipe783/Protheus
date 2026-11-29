@@ -92,3 +92,11 @@ Revisados em 2026-10-18.
 1. Implementar os padrões de laudo e contrato, ou removê-los do escopo.
 2. Responder 4xx para extensão não suportada (hoje é 500).
 3. Tirar da `domain` o import dos readers (injetar a factory ou movê-la para `infrastructure`).
+
+## Skills e Ferramentas de Desenvolvimento
+
+- **Globais** (`~/.claude/skills`, em toda sessão): `obsidian-markdown` ao editar `vault/`; `obsidian-cli` se o Obsidian estiver aberto; `caveman` (respostas curtas, sob pedido); `conselho-ideias` (avaliar uma ideia); `skill-auditor` (refazer esta auditoria). Plugin `ponytail` (mudança mínima) e agente `revisor`.
+- **Específicas:** nenhuma.
+- **Não selecionadas:** UI/design: `FrontEnd/` são três arquivos estáticos de demonstração.
+- **Para a próxima auditoria:** se o frontend virar produto, ligar `impeccable` no `.claude/settings.json` do projeto.
+- **Localização e data:** links em `<projeto>/.claude/skills/` ficam fora do Git e são recriados por `python scripts/vincular_skills.py` no vault. Última auditoria: 2026-11-10, registro em [[AUDITORIA-SKILLS]].
