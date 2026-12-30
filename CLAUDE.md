@@ -27,22 +27,22 @@ Conceitos transversais (camadas, caminhos, testes, persistência, erros e logs�
 ## Mapa do código
 
 - `api/main.py`: cria o `FastAPI`, configura o CORS (`localhost:5500` e `127.0.0.1:5500`) e registra o router.
-- `api/routers/ControllerDocument.py`: `POST /document/extract`. Lê o upload e chama `ExtractDocumentUseCase(JsonDocumentRepository()).execute(...)`.
-- `application/`: `DocumentExtensionDetector`, `DocumentTypeDetector`, `DocumentExtractor`, DTOs em `input/` e `output/`, e `ExtractDocumentUseCase.py`, que orquestra o fluxo (temporário → factory → reader → detector → extractor → `Document` → `repository.save`) e recebe o `DocumentRepository` no construtor.
-- `domain/models/`: enums `documentType` e `documentExtension`, `Document`, `DocumentUUID`, `FileReaderFactory`. `domain/interfaces/`: `FileReader`, `DocumentRepository`, `DocumentExtractor`.
-- `infrastructure/readers/`: `PdfReader` (pypdf), `DocxReader` (python-docx), `OdtReader` (odfpy), `XmlReader` (decodifica bytes; **não** faz parse).
+- `api/routers/ControllerDocument.py`: `POST /document/extract`. Lê o upload e chama `ExtractDocumentUseCase(JsonDocumentRepository(), FileReaderFactory()).execute(...)`; extensão não suportada vira `415`.
+- `application/`: `DocumentExtensionDetector`, `DocumentTypeDetector`, `DocumentExtractor`, DTOs em `input/` e `output/`, e `ExtractDocumentUseCase.py`, que orquestra o fluxo (temporário → factory → reader → detector → extractor → `Document` → `repository.save`) e recebe o `DocumentRepository` e a `FileReaderFactory` no construtor.
+- `domain/models/`: enums `documentType` e `documentExtension`, `Document`, `DocumentUUID`. `domain/interfaces/`: `FileReader`, `FileReaderFactory`, `DocumentRepository`, `DocumentExtractor`.
+- `infrastructure/readers/`: `PdfReader` (pypdf), `DocxReader` (python-docx), `OdtReader` (odfpy), `XmlReader` (decodifica bytes; **não** faz parse) e a `FileReaderFactory`, que escolhe entre eles.
 - `infrastructure/persistence/`: `DocumentEntity`, `JsonRepositoryDeps` (`get_db`/`save_db`, com caminho de `core/dbPathConfig.py`) e `JsonDocumentRepository` (usado pelo caso de uso).
 - `core/`: `DocumentKeyWords.py`, `DocumentPatternsRegex.py`, `Logs/LogUploadConfig.py`, `dbPathConfig.py` (caminho absoluto do `db.json`).
 - `FrontEnd/`: HTML/JS estático que chama `http://localhost:8000/document/extract`.
-- `test/`: `test_db.py`, `test_log.py`, `test_use_case.py`.
+- `test/`: `test_db.py`, `test_log.py`, `test_use_case.py`, `test_api.py`.
 
 ## Comandos
 
-Tudo a partir da **raiz** do repositório: os imports são absolutos (`from domain.models...`) e o caminho do log é relativo ao diretório atual.
+Tudo a partir da **raiz** do repositório: os imports são absolutos (`from domain.models...`).
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
-pip install -r requiriments.txt          # o nome do arquivo tem esse erro de digitação
+pip install -r requirements.txt
 
 python -m uvicorn api.main:app --reload  # API em http://127.0.0.1:8000/docs
 cd FrontEnd; python -m http.server 5500  # front em http://localhost:5500 (outro terminal)
@@ -54,13 +54,13 @@ python -m pytest -v                      # testes
 
 ## Regras deste projeto
 
-- **Respeite as camadas**: `domain` não importa `infrastructure`, `application` nem `api`. Hoje a `FileReaderFactory` (em `domain/models`) importa os readers de `infrastructure`, o que é uma violação já conhecida. Não a replique, e aponte-a ao mexer ali.
-- **Novo formato de arquivo** = membro em `documentExtension` (com o ponto, ex. `".rtf"`) + reader em `infrastructure/readers/` implementando `FileReader.extract(path) -> str` + `case` na `FileReaderFactory` + dependência no `requiriments.txt`.
+- **Respeite as camadas**: `domain` não importa `infrastructure`, `application` nem `api`. `test/test_api.py` confere isso para `domain` e `application`.
+- **Novo formato de arquivo** = membro em `documentExtension` (com o ponto, ex. `".rtf"`) + reader em `infrastructure/readers/` implementando `FileReader.extract(path) -> str` + `case` na `FileReaderFactory` + dependência no `requirements.txt`.
 - **Novo tipo de documento** = membro em `documentType` + lista em `KEY_WORDS` + dicionário em `DOCUMENT_PATTERNS`. Sem padrões, o tipo é classificado mas a extração retorna `{}` (é o caso atual de `LAUDO` e `CONTRATO`).
 - A classificação exige **≥ 3 palavras-chave** encontradas, senão o tipo é `DESCONHECIDO`. O texto é comparado em minúsculas; a extração Regex usa o texto em **maiúsculas**, exceto no `DANFE_XML`, que preserva o original (as tags XML diferenciam maiúsculas).
 - Os Regex usam `re.DOTALL | re.MULTILINE` e só o **grupo 1** é capturado. Ao escrever um padrão, garanta exatamente um grupo de captura com o valor.
-- **Persistência**: o arquivo é `infrastructure/db/db.json` (caminho absoluto em `core/dbPathConfig.py`) e o log é `infrastructure/logs/uploads_logs.log` (relativo ao diretório atual). Não teste gravando no `db.json` real: faça `monkeypatch.setattr("core.dbPathConfig.DB_PATH", tmp_path / "db.json")`, o que só funciona porque `JsonRepositoryDeps` lê `dbPathConfig.DB_PATH` na hora da chamada.
-- A orquestração fica no `ExtractDocumentUseCase`. O controller só monta as dependências: a `application` não importa diretamente a persistência da `infrastructure` (a ressalva é a Factory, que ainda importa os readers).
+- **Persistência**: o arquivo é `infrastructure/db/db.json` (caminho absoluto em `core/dbPathConfig.py`) e o log é `infrastructure/logs/uploads_logs.log`, também absoluto. Não teste gravando no `db.json` real: faça `monkeypatch.setattr("core.dbPathConfig.DB_PATH", tmp_path / "db.json")`, o que só funciona porque `JsonRepositoryDeps` lê `dbPathConfig.DB_PATH` na hora da chamada.
+- A orquestração fica no `ExtractDocumentUseCase`. O controller só monta as dependências: a `application` não importa a `infrastructure`.
 - O XML **não** é parseado com `ElementTree`: é Regex sobre o texto. O parse estruturado é requisito (RF 04) ainda não implementado. Não descreva o comportamento como se já existisse.
 
 ## Armadilhas conhecidas

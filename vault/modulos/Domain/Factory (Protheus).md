@@ -1,6 +1,8 @@
 # Sobre o Arquivo
 
 O arquivo `FileReaderFactory` implementa o padrão de projeto **Factory Method**, sendo responsável por centralizar a criação do leitor de arquivos adequado com base na extensão do documento.
+
+Desde 2026-12-30 o contrato fica em `domain/interfaces/FileReaderFactory.py` (um `Protocol`) e a implementação em `infrastructure/readers/FileReaderFactory.py`. A API entrega a implementação ao caso de uso, então o `domain` não importa mais a `infrastructure`.
 # Funcionalidade
 
 Responsabilidade:
@@ -12,7 +14,6 @@ Responsabilidade:
 - Recebe como parâmetro a [[Document Type e Extension#Document Extension|documentExtension]]
 - Utiliza um Match-Case para decidir qual reader ira instanciar
 - Cada `case` registra `logging.debug("Reader escolhido: ...")`; os antigos `print()` foram trocados em 2026-10-18.
-- Violação de camadas conhecida: a factory fica em `domain/models`, mas importa os readers de `infrastructure`.
 
 `````python
 class FileReaderFactory:

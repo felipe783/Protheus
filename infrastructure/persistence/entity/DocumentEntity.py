@@ -23,6 +23,17 @@ class DocumentEntity:
         )
 
     @classmethod
+    def fromJson(cls, item: dict):
+        # O JSON guarda data e enums como texto
+        return cls(
+            id=item["id"],
+            created_in=datetime.fromisoformat(item["created_in"]),
+            description=item["description"],
+            type=documentType(item["type"]),
+            extension=documentExtension(item["extension"])
+        )
+
+    @classmethod
     def fromDomain(cls, document: Document):
         return cls(
             id=str(document.id.uuid),

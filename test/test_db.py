@@ -30,3 +30,5 @@ def test_get_db_corrupt_file(tmp_path, monkeypatch):
     result = get_db()
 
     assert result == {"documents": []}
+    (backup,) = tmp_path.glob("db.corrompido-*.json")
+    assert backup.read_text(encoding="utf-8") == "isso nao e json"

@@ -3,9 +3,9 @@ from application.DocumentTypeDetector import DocumentTypeDetector
 from application.DocumentExtractor import DocumentExtractor
 from application.input.DocumentInput import DocumentInput
 from domain.interfaces.DocumentRepository import DocumentRepository
+from domain.interfaces.FileReaderFactory import FileReaderFactory
 from domain.models.Document import Document
 from domain.models.DocumentUUID import DocumentUUID
-from domain.models.FileReaderFactory import FileReaderFactory
 
 from datetime import datetime
 import tempfile
@@ -14,8 +14,9 @@ import logging
 
 class ExtractDocumentUseCase:
 
-    def __init__(self, repository: DocumentRepository):
+    def __init__(self, repository: DocumentRepository, readers: FileReaderFactory):
         self.repository = repository
+        self.readers = readers
 
     def execute(
         self,
@@ -31,7 +32,7 @@ class ExtractDocumentUseCase:
             tmp_path = tmp.name
 
         try:
-            reader = FileReaderFactory.get(extension)
+            reader = self.readers.get(extension)
             content = reader.extract(tmp_path)
         finally: # Apaga o Arquivo Temp
             os.unlink(tmp_path)

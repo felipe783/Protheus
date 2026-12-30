@@ -8,8 +8,8 @@ O código segue **Clean Architecture + DDD**:
 |---|---|---|
 | API | `api/` | aplicação FastAPI, CORS e rota `POST /document/extract` |
 | Application | `application/` | detecção de extensão e de tipo, extração por Regex, DTOs |
-| Domain | `domain/` | enums `documentType`/`documentExtension`, entidade `Document`, interfaces, `FileReaderFactory` |
-| Infrastructure | `infrastructure/` | readers por formato (pypdf, python-docx, odfpy, XML) e persistência JSON |
+| Domain | `domain/` | enums `documentType`/`documentExtension`, entidade `Document`, interfaces |
+| Infrastructure | `infrastructure/` | `FileReaderFactory`, readers por formato (pypdf, python-docx, odfpy, XML) e persistência JSON |
 | Core | `core/` | palavras-chave, padrões Regex, log e caminhos |
 | Frontend | `FrontEnd/` | página HTML/JS estática para enviar arquivos |
 
@@ -25,12 +25,12 @@ Fluxo: **upload → reader da extensão → texto → classificação por palavr
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-pip install -r requiriments.txt
+pip install -r requirements.txt
 ```
 
-> O arquivo de dependências se chama `requiriments.txt`, com esse erro de digitação. Ele traz `fastapi`, `uvicorn`, `python-multipart`, `python-docx`, `odfpy` e `pypdf`.
+> O `requirements.txt` traz `fastapi`, `uvicorn`, `python-multipart`, `python-docx`, `odfpy` e `pypdf`, além de `pytest` e `httpx` para os testes.
 
-Não há variáveis de ambiente. O banco (`infrastructure/db/db.json`) e o log (`infrastructure/logs/uploads_logs.log`) usam **caminhos relativos ao diretório atual**, então rode tudo **a partir da raiz do repositório**.
+Não há variáveis de ambiente. O banco (`infrastructure/db/db.json`) e o log (`infrastructure/logs/uploads_logs.log`) ficam sempre dentro do projeto. Mesmo assim, rode tudo **a partir da raiz do repositório**, porque os imports são absolutos.
 
 ## Execução
 
@@ -54,6 +54,7 @@ curl -F "file=@test2.pdf" http://127.0.0.1:8000/document/extract
 - **Requisição:** `multipart/form-data` com o arquivo no campo `file`.
 - **Resposta:** um objeto com os campos extraídos do tipo detectado (ex.: `chave_acesso`, `numero_nota` para NF-e; `cnpj`, `nome_fantasia` para Cartão CNPJ; `placa`, `renavam` para CRLV-e). Campos não encontrados vêm como `null`.
 - **Tipos sem padrões:** um tipo sem padrões Regex (laudo, contrato) ou não reconhecido (`desconhecido`) retorna `{}`.
+- **Extensão não suportada:** `415`, com o motivo em `detail`.
 - **Arquivos de exemplo:** `test.xml`, `test2.pdf` e `test3.odt`, na raiz.
 
 ## Testes
@@ -63,7 +64,7 @@ pip install pytest
 python -m pytest -v
 ```
 
-Os testes ficam em `test/` (`test_db.py`, `test_log.py`) e cobrem a persistência JSON e o log.
+Os testes ficam em `test/` e cobrem a persistência JSON, o log, o caso de uso e a rota da API.
 
 ## Solução de problemas
 
@@ -71,9 +72,10 @@ Os testes ficam em `test/` (`test_db.py`, `test_log.py`) e cobrem a persistênci
 |---|---|
 | `ModuleNotFoundError: No module named 'api'` / `'domain'` | O Uvicorn foi iniciado fora da raiz do repositório |
 | Erro de CORS no navegador | O frontend não está em `localhost:5500` ou `127.0.0.1:5500` |
-| `500` ao enviar um arquivo | Extensão fora de `.pdf/.xml/.docx/.odt`: o `ValueError` não é convertido em resposta 4xx |
+| `415` ao enviar um arquivo | Extensão fora de `.pdf/.xml/.docx/.odt` |
+| `500` ao enviar um arquivo | Conteúdo ilegível para o formato da extensão (ex.: PDF corrompido) |
 | Resposta `{}` | Tipo não reconhecido (menos de 3 palavras-chave) ou tipo sem padrões Regex |
-| `db.json`/log criados em outra pasta | Os caminhos são relativos ao diretório de onde a API foi iniciada |
+| Surgiu um `db.corrompido-*.json` | O `db.json` estava ilegível: a API guardou a cópia e começou um banco vazio |
 | PDF escaneado sem campos | O `pypdf` só lê texto embutido; não há OCR |
 
 ## Documentação

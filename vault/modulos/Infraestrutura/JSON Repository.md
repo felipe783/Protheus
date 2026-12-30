@@ -20,13 +20,13 @@ O método `save(self, document)` persiste um documento no “banco” JSON.
 
 ### Método `getAll`
 
-Lê todos os registros do JSON e os converte de volta para `Document` via `DocumentEntity.toDomain()`.
+Lê todos os registros do JSON e os converte de volta para `Document` via `DocumentEntity.fromJson()` e `toDomain()`.
 
 ````python
     def getAll(self) -> list[Document]:
         data = get_db()
         return [
-            DocumentEntity(**item).toDomain()
+            DocumentEntity.fromJson(item).toDomain()
             for item in data["documents"]
         ]
 ````
@@ -35,5 +35,5 @@ Lê todos os registros do JSON e os converte de volta para `Document` via `Docum
 > A classe **é usada no fluxo**: o [[Controller (Protheus)|Controller]] a injeta no `ExtractDocumentUseCase`, que chama `save`. Os imports foram corrigidos para importar as **classes** (`from domain.interfaces.DocumentRepository import DocumentRepository`, `from infrastructure.persistence.entity.DocumentEntity import DocumentEntity`). Antes, herdar de um módulo quebrava o carregamento com `TypeError: module() takes at most 2 arguments`, confirmado em execução.
 > O `__dict__` da entidade grava `type`/`extension` como texto (`"crlv_e"`, `".odt"`), porque os enums herdam de `str`. O formato é o mesmo que o controller gravava antes.
 
-> [!warning] `getAll` não reconverte os tipos
-> `getAll` não é chamado por nenhuma rota. Ele monta `DocumentEntity(**item)` direto do JSON, então `created_in`, `type` e `extension` voltam como `str`, não como `datetime` e enums. Não verificado em execução.
+> [!success] Tipos de volta ao ler (2026-12-30)
+> `DocumentEntity.fromJson` reconverte `created_in`, `type` e `extension`, que o JSON guarda como texto. Verificado em `test/test_use_case.py`. Nenhuma rota usa `getAll` ainda.

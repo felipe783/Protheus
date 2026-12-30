@@ -31,12 +31,12 @@ Protheus/
 	|  |  |--DocumentExtractor.py
 	|  |  |--DocumentRepository.py
 	|  |  |--FileReader.py
+	|  |  |--FileReaderFactory.py  ← contrato
 	|  |--📁 models
 	|     |--Document.py
 	|     |--DocumentExtension.py
 	|     |--DocumentType.py
 	|     |--DocumentUUID.py
-	|     |--FileReaderFactory.py
 	📁 infrastructure
 	|  |--📁 db
 	|  |  |--db.json
@@ -49,17 +49,19 @@ Protheus/
 	|  |     |--JsonDocumentRepository.py
 	|  |     |--JsonRepositoryDeps.py
 	|  |--📁 readers
+	|     |--FileReaderFactory.py  ← implementação
 	|     |--DocxReader.py
 	|     |--OdtReader.py
 	|     |--PdfReader.py
 	|     |--XmlReader.py
 	📁 docs              ← documentação de arquitetura (.md)
 	📁 test
+	|  |--test_api.py
 	|  |--test_db.py
 	|  |--test_log.py
 	|  |--test_use_case.py
 	📁 vault             ← esta documentação (Obsidian); índice em _Protheus
-	|--requiriments.txt  ← dependências (nome com erro de digitação)
+	|--requirements.txt  ← dependências
 	|--test.xml / test2.pdf / test3.odt  ← arquivos de exemplo
 ```
 ## Pastas

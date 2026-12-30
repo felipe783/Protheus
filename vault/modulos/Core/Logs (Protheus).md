@@ -3,8 +3,11 @@
 Este arquivo configura o módulo `logging` do Python, definindo **como e onde as mensagens de log serão gravadas**. Após essa configuração, qualquer chamada como `logging.info()`, `logging.warning()` ou `logging.error()` seguirá essas regras.
 
 ````python
+LOG_PATH = BASE_DIR / "infrastructure" / "logs" / "uploads_logs.log"
+LOG_PATH.parent.mkdir(parents=True, exist_ok=True)  # a pasta não vem no clone
+
 logging.basicConfig(
-    filename="infrastructure/logs/uploads_logs.log",
+    filename=LOG_PATH,
     level=logging.DEBUG,
     format="%(asctime)s - %(levelname)s - %(message)s",
     encoding="utf-8"

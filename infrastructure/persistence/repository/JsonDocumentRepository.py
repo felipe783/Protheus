@@ -16,6 +16,6 @@ class JsonDocumentRepository(DocumentRepository):
         data = get_db()
 
         return[
-            DocumentEntity(**item).toDomain()
+            DocumentEntity.fromJson(item).toDomain()
             for item in data["documents"]
             ]

@@ -10,7 +10,7 @@ Stack:
   - odfpy
 Codigo: "Protheus"
 Repositorio: "https://github.com/felipe783/Protheus"
-Atualizado: 2026-10-18
+Atualizado: 2026-12-30
 ---
 # Protheus
 
@@ -34,21 +34,22 @@ Sistema de **extração e classificação de documentos**. Recebe um arquivo via
 | Parsing estruturado do XML ([[PT-RF 04|RF 04]]) | Planejado — hoje é Regex sobre o texto |
 | OCR para documentos escaneados ([[PT-RF 04|RF 04]], [[PT-RF 05|RF 05]]) | Planejado |
 | Caso de uso na camada Application (`ExtractDocumentUseCase`) | Implementado — orquestra o fluxo desde 2026-10-18 |
-| Testes automatizados (`test/`) | Implementado — 5 testes passando em 2026-10-18, com banco isolado |
+| Testes automatizados (`test/`) | Implementado — 11 testes passando em 2026-12-30, com banco isolado |
 | IA para documentos não padronizados / resumos | Ideia futura |
 
 ## Como rodar
 
 ```bash
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
-pip install -r requiriments.txt
+pip install -r requirements.txt
 python -m uvicorn api.main:app --reload   # API em http://127.0.0.1:8000/docs
 cd FrontEnd && python -m http.server 5500 # Front em http://localhost:5500
 python -m pytest -v                       # testes
 ```
 
-> Rode a partir da raiz do projeto: os imports são absolutos e o caminho do **log** é relativo. O banco usa o caminho absoluto de `core/dbPathConfig.py`.
-> Em 2026-10-18 a `.venv` (Python 3.12) tinha `fastapi 0.138`, `uvicorn 0.49`, `python-multipart`, `python-docx`, `odfpy`, `pypdf 6.14` e `pytest 9.1` (adicionado ao `requiriments.txt`).
+> Rode a partir da raiz do projeto: os imports são absolutos. Os caminhos do banco e do log partem de `core/dbPathConfig.py`.
+> Em 2026-10-18 a `.venv` (Python 3.12) tinha `fastapi 0.138`, `uvicorn 0.49`, `python-multipart`, `python-docx`, `odfpy`, `pypdf 6.14` e `pytest 9.1` .
+> Em 2026-12-30, a `.venv` do clone Linux não tinha `pytest`; os testes rodaram num ambiente temporário criado a partir do `requirements.txt`.
 
 ## Mapa das notas
 
@@ -66,13 +67,18 @@ python -m pytest -v                       # testes
 
 ## Problemas conhecidos
 
-Revisados em 2026-10-18.
+Revisados em 2026-12-30.
 
-- `requiriments.txt` tem o nome com erro de digitação.
-- A [[Factory (Protheus)|Factory]] fica em `domain/models`, mas importa os readers de `infrastructure` (violação de camadas).
-- `JsonDocumentRepository.getAll` não reconverte `created_in`/`type`/`extension` (voltam como `str`). Não é usado por nenhuma rota.
-- O caminho do log (`core/Logs/LogUploadConfig.py`) ainda é relativo ao diretório de execução.
-- Extensão não suportada levanta `ValueError` sem tratamento, então a API responde 500 em vez de 4xx. Lido no código, não testado.
+- Um arquivo com extensão aceita e conteúdo ilegível (ex.: PDF corrompido) ainda responde 500. [PROVÁVEL 2026-12-30]
+- Os uploads não têm limite de tamanho: o conteúdo inteiro vai para a memória. [CONFIRMADO 2026-12-30, lido no código]
+
+> [!success] Corrigidos em 2026-12-30 (verificado com `pytest`)
+> - Extensão não suportada responde `415` em vez de `500`. Um arquivo sem extensão também: antes passava pelo detector e falhava depois.
+> - A [[Factory (Protheus)|Factory]] saiu do `domain`; um teste impede que `domain` e `application` voltem a importar `infrastructure`.
+> - `JsonDocumentRepository.getAll` devolve data e enums com o tipo certo.
+> - O log tem caminho absoluto, e a pasta é criada se faltar (num clone novo ela não existe e a API não iniciava).
+> - Um `db.json` ilegível é preservado com outro nome, em vez de ser sobrescrito.
+> - `requiriments.txt` virou `requirements.txt`.
 
 > [!success] Corrigidos em 2026-10-18 (verificado com `pytest` e `uvicorn`)
 > - Orquestração movida do [[Controller (Protheus)|Controller]] para o `ExtractDocumentUseCase`, já com `FileReaderFactory.get` e `reader.extract(path)`. O endpoint retorna o mesmo `dict`.
@@ -90,8 +96,7 @@ Revisados em 2026-10-18.
 ## Próximos passos sugeridos
 
 1. Implementar os padrões de laudo e contrato, ou removê-los do escopo.
-2. Responder 4xx para extensão não suportada (hoje é 500).
-3. Tirar da `domain` o import dos readers (injetar a factory ou movê-la para `infrastructure`).
+2. Limitar o tamanho do upload e responder 4xx para arquivo ilegível.
 
 ## Skills e Ferramentas de Desenvolvimento
 

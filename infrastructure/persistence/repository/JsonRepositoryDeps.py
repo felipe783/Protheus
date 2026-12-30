@@ -1,6 +1,7 @@
 from __future__ import annotations
 import json
 import logging
+from datetime import datetime
 from core import dbPathConfig
 
 def get_db() -> dict:
@@ -18,7 +19,11 @@ def get_db() -> dict:
         data.setdefault("documents", [])
         return data
     
-    except (json.JSONDecodeError, Exception):
+    except ValueError: # JSON ou codificação inválidos
+        # Sem a cópia, o próximo save_db gravaria por cima de todos os documentos
+        backup = DB_PATH.with_name(f"{DB_PATH.stem}.corrompido-{datetime.now():%Y%m%d-%H%M%S-%f}.json")
+        DB_PATH.replace(backup)
+        logging.error(f"Banco ilegível, preservado em {backup}")
         return {"documents": []}
 
 def save_db(data: dict) -> None:

@@ -1,6 +1,6 @@
 # Sobre o Arquivo
 
-O Arquivo `controller` é a **porta de entrada HTTP** do upload. Desde 2026-10-18 ele não orquestra mais o fluxo: só recebe o arquivo, monta o caso de uso com o repositório concreto e devolve o resultado. A orquestração (temporário → factory → reader → detector → extractor → `Document` → JSON) fica no `ExtractDocumentUseCase` (ver [[!Modulo Application (Protheus)|!Modulo Application]]).
+O Arquivo `controller` é a **porta de entrada HTTP** do upload. Desde 2026-10-18 ele não orquestra mais o fluxo: só recebe o arquivo, monta o caso de uso com o repositório e a factory concretos e devolve o resultado. A orquestração (temporário → factory → reader → detector → extractor → `Document` → JSON) fica no `ExtractDocumentUseCase` (ver [[!Modulo Application (Protheus)|!Modulo Application]]).
 
 Responsabilidades:
 - criar o `Endpoint`
@@ -20,7 +20,8 @@ Responsabilidades:
 ## Upload e delegação ao caso de uso
 
 - A API recebe o arquivo via FastAPI, lê os bytes e passa conteúdo e nome do arquivo para o caso de uso. O retorno é o `dict` com os campos extraídos (o mesmo de antes da migração).
-- O `JsonDocumentRepository` é criado **aqui**, e não dentro da `application`: assim a camada Application depende só da interface `DocumentRepository` e não importa diretamente a persistência da `infrastructure` (a ressalva é a Factory, que ainda importa os readers).
+- O `JsonDocumentRepository` é criado **aqui**, e não dentro da `application`: assim a camada Application depende só das interfaces. O mesmo vale para a [[Factory (Protheus)|FileReaderFactory]].
+- Extensão não suportada ou ausente responde `415`, com o motivo em `detail`.
 - O import de `core.Logs.LogUploadConfig` continua no controller: é ele que executa o `logging.basicConfig` e direciona os logs para `infrastructure/logs/uploads_logs.log`.
 
 ````python
@@ -28,8 +29,11 @@ Responsabilidades:
 async def extract_document(file: UploadFile = File(...)):
 
     content = await file.read()
-    useCase = ExtractDocumentUseCase(JsonDocumentRepository())
-    return useCase.execute(file_content=content, filename=file.filename)
+    useCase = ExtractDocumentUseCase(JsonDocumentRepository(), FileReaderFactory())
+    try:
+        return useCase.execute(file_content=content, filename=file.filename)
+    except UnsupportedExtensionError as error:
+        raise HTTPException(status_code=415, detail=str(error)) from error
 ````
 
 > [!note] Verificado em 2026-10-18

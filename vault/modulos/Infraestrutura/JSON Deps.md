@@ -33,9 +33,15 @@ def get_db() -> dict:
             
         data.setdefault("documents", [])
         return data
-    except (json.JSONDecodeError, Exception):
-        return {"documents": []}
+    except ValueError: # JSON ou codificação inválidos
+        backup = DB_PATH.with_name(f"{DB_PATH.stem}.corrompido-{datetime.now():%Y%m%d-%H%M%S-%f}.json")
+        DB_PATH.replace(backup)
+        logging.error(f"Banco ilegível, preservado em {backup}")
+        return {"documents": []}
 ````
+
+> [!note] Banco ilegível (2026-12-30)
+> Antes, um `db.json` corrompido era tratado como vazio, e o próximo upload gravava por cima de tudo. Agora o arquivo é renomeado para `db.corrompido-<data>.json`. Outros erros de leitura, como falta de permissão, não são mais escondidos.
 
 ## Função `save_db`
 

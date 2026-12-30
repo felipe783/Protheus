@@ -43,5 +43,5 @@ pip install pytest
 
 Instalar tudo de uma vez:
 ````
-pip install -r requiriments.txt
+pip install -r requirements.txt
 ````
