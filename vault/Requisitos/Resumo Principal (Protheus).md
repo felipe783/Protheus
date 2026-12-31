@@ -23,7 +23,7 @@ A extração varia conforme o tipo e a extensão do arquivo:
 > [[Reader DOCX]]
 - **ODT** — leitura feita com a biblioteca `odfpy` (módulo `odf`). 
 > [[Reader ODT]]
-- **XML (DANFE/NFe)** — os arquivos XML de NFe seguem o schema fixo definido pela SEFAZ, com tags padronizadas. Hoje o XML **não é parseado**: o [[Reader XML]] apenas decodifica os bytes como texto (UTF-8, com fallback para Latin-1) e os campos são extraídos com Regex diretamente sobre as tags (ex.: `<chNFe>(\d{44})</chNFe>`). O parsing estruturado com `xml.etree.ElementTree` é o que o [[PT-RF 04|RF 04]] pede, mas ainda não foi implementado.
+- **XML (DANFE/NFe)** — os arquivos XML de NFe seguem o schema fixo definido pela SEFAZ, com tags padronizadas. Hoje o XML **não é parseado**: o [[Reader XML]] apenas decodifica os bytes como texto (UTF-8, UTF-16 ou Latin-1) e os campos são extraídos com Regex diretamente sobre as tags (ex.: `<nNF>(\d+)</nNF>`). O parsing estruturado com `xml.etree.ElementTree` é o que o [[PT-RF 04|RF 04]] pede, mas ainda não foi implementado.
 >  [[Reader XML]]
 
 Para os documentos cujo conteúdo segue um padrão textual previsível — **Cartão CNPJ**, **NFe** e **CRLV** — a extração dos campos é feita por meio de [Regex](https://regexr.com/) aplicadas sobre o texto extraído de cada arquivo, independentemente da extensão de origem (PDF, DOCX ou ODT).
@@ -49,4 +49,4 @@ Para os documentos cujo conteúdo segue um padrão textual previsível — **Car
     
 6. O `DocumentExtractor` aplica os [[Patterns (Protheus)|Patterns]] Regex do tipo detectado (inclusive no XML).
     
-7. O caso de uso monta o `Document`, grava no log e o salva via `repository.save` ([[JSON Repository]] → `save_db` em `infrastructure/db/db.json`). O endpoint retorna o `dict` extraído.
+7. O caso de uso monta o `Document`, registra id e tipo no log e o salva via `repository.save` ([[JSON Repository]] → `save_db` em `infrastructure/db/db.json`). O endpoint retorna o `dict` extraído.

@@ -21,10 +21,10 @@ Normalmente, esse módulo contém:
 
 - Recebe no construtor um `DocumentRepository` e uma `FileReaderFactory` (interfaces de `domain/interfaces`). As implementações, o [[JSON Repository]] e a [[Factory (Protheus)|Factory]], são escolhidas pela API. Assim a `application` não importa a `infrastructure`.
 - `execute(file_content: bytes, filename: str) -> dict`:
-  1. `DocumentExtensionDetector.detect(filename)`;
+  1. `DocumentExtensionDetector.detect(filename)`; arquivo vazio levanta `UnreadableFileError`;
   2. grava os bytes num temporário com `suffix=extension.value` (ex.: `.pdf`), porque os readers recebem um **caminho**;
   3. `readers.get(extension).extract(tmp_path)` e apaga o temporário no `finally`;
   4. `DocumentTypeDetector.detect` → `DocumentInput` → `DocumentExtractor.extract`;
-  5. monta o `Document`, registra com `logging.debug` e chama `repository.save(document)`;
+  5. monta o `Document`, chama `repository.save(document)` e registra no log só id, tipo e extensão (os campos têm dados pessoais);
   6. retorna o `dict` extraído.
 - Testado em `test/test_use_case.py` com `test.xml` e banco temporário (`monkeypatch` em `core.dbPathConfig.DB_PATH`).

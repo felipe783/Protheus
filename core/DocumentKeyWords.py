@@ -1,5 +1,7 @@
 from domain.models.DocumentType import documentType
 
+# Só termos característicos do documento. Palavras comuns (CPF, MUNICÍPIO, CEP, COR...)
+# aparecem em contratos e notas e geravam classificação errada.
 KEY_WORDS: dict[documentType, list[str]] = {
     documentType.CRLV_E: [
         "CRLV-e",
@@ -10,43 +12,23 @@ KEY_WORDS: dict[documentType, list[str]] = {
         "MARCA/MODELO",
         "ANO FABRICAÇÃO",
         "ANO MODELO",
-        "COR",
         "COMBUSTÍVEL",
-        "CATEGORIA",
-        "PROPRIETÁRIO",
-        "CPF",
-        "MUNICÍPIO",
-        "EXERCÍCIO",
-        "LICENCIAMENTO",
-        "VEÍCULO",
     ],
     documentType.CARTAO_CNPJ: [
         "NÚMERO DE INSCRIÇÃO",
         "DATA DE ABERTURA",
         "NOME EMPRESARIAL",
         "TÍTULO DO ESTABELECIMENTO",
-        "PORTE",
         "ATIVIDADE ECONÔMICA PRINCIPAL",
         "ATIVIDADES ECONÔMICAS SECUNDÁRIAS",
         "NATUREZA JURÍDICA",
-        "LOGRADOURO",
-        "NÚMERO",
-        "COMPLEMENTO",
-        "CEP",
         "BAIRRO/DISTRITO",
-        "MUNICÍPIO",
-        "UF",
         "ENDEREÇO ELETRÔNICO",
-        "TELEFONE",
         "SITUAÇÃO CADASTRAL",
         "DATA DA SITUAÇÃO CADASTRAL",
         "SITUAÇÃO ESPECIAL",
         "QUADRO DE SÓCIOS E ADMINISTRADORES",
         "NOME / RAZÃO SOCIAL",
-        "QUALIFICAÇÃO",
-        "CPF / CNPJ",
-        "DATA DE ENTRADA",
-        "PAÍS",
     ],
     documentType.DANFE_XML: [
         "danfe", 

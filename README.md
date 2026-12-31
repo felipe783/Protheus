@@ -43,7 +43,7 @@ cd FrontEnd
 python -m http.server 5500
 ```
 
-O CORS da API libera apenas `http://localhost:5500` e `http://127.0.0.1:5500`.
+O CORS da API libera qualquer porta da própria máquina (`localhost`, `127.0.0.1`, `0.0.0.0`, `[::]`). Abrir o `index.html` direto do disco (`file://`) não funciona.
 
 ## Uso da API
 
@@ -54,7 +54,7 @@ curl -F "file=@test2.pdf" http://127.0.0.1:8000/document/extract
 - **Requisição:** `multipart/form-data` com o arquivo no campo `file`.
 - **Resposta:** um objeto com os campos extraídos do tipo detectado (ex.: `chave_acesso`, `numero_nota` para NF-e; `cnpj`, `nome_fantasia` para Cartão CNPJ; `placa`, `renavam` para CRLV-e). Campos não encontrados vêm como `null`.
 - **Tipos sem padrões:** um tipo sem padrões Regex (laudo, contrato) ou não reconhecido (`desconhecido`) retorna `{}`.
-- **Extensão não suportada:** `415`, com o motivo em `detail`.
+- **Erros** (motivo em `detail`): `413` acima de 10 MB, `415` para extensão não suportada, `422` para arquivo vazio, corrompido ou com senha.
 - **Arquivos de exemplo:** `test.xml`, `test2.pdf` e `test3.odt`, na raiz.
 
 ## Testes
@@ -64,17 +64,18 @@ pip install pytest
 python -m pytest -v
 ```
 
-Os testes ficam em `test/` e cobrem a persistência JSON, o log, o caso de uso e a rota da API.
+Os testes ficam em `test/` e cobrem os readers, a classificação, as Regex, a persistência JSON, o log, o caso de uso e a rota da API.
 
 ## Solução de problemas
 
 | Sintoma | Causa provável |
 |---|---|
 | `ModuleNotFoundError: No module named 'api'` / `'domain'` | O Uvicorn foi iniciado fora da raiz do repositório |
-| Erro de CORS no navegador | O frontend não está em `localhost:5500` ou `127.0.0.1:5500` |
+| Erro de CORS no navegador | A página foi aberta por `file://` ou por outra máquina |
 | `415` ao enviar um arquivo | Extensão fora de `.pdf/.xml/.docx/.odt` |
-| `500` ao enviar um arquivo | Conteúdo ilegível para o formato da extensão (ex.: PDF corrompido) |
-| Resposta `{}` | Tipo não reconhecido (menos de 3 palavras-chave) ou tipo sem padrões Regex |
+| `422` ao enviar um arquivo | Arquivo vazio, corrompido, com senha ou de outro formato |
+| `500` ao enviar um arquivo | Erro inesperado; o detalhe está em `infrastructure/logs/uploads_logs.log` |
+| Resposta `{}` | Tipo não reconhecido (menos de 3 palavras-chave ou empate) ou tipo sem padrões Regex |
 | Surgiu um `db.corrompido-*.json` | O `db.json` estava ilegível: a API guardou a cópia e começou um banco vazio |
 | PDF escaneado sem campos | O `pypdf` só lê texto embutido; não há OCR |
 

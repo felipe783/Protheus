@@ -10,7 +10,7 @@ Stack:
   - odfpy
 Codigo: "Protheus"
 Repositorio: "https://github.com/felipe783/Protheus"
-Atualizado: 2026-12-30
+Atualizado: 2026-12-31
 ---
 # Protheus
 
@@ -29,12 +29,12 @@ Sistema de **extração e classificação de documentos**. Recebe um arquivo via
 | Classificação por palavras-chave ([[KeyWords (Protheus)|KeyWords]]) | Implementado |
 | Extração Regex de CRLV-e, Cartão CNPJ e NF-e ([[Patterns (Protheus)|Patterns]]) | Implementado |
 | Persistência em JSON | Implementado (via [[JSON Repository]]) |
-| Frontend estático (`FrontEnd/`) | Implementado |
+| Frontend estático (`FrontEnd/`) | Implementado — refeito em 2026-12-31: arrastar e soltar, validação antes do envio, estados de erro, copiar e baixar JSON |
 | Extração de laudos e contratos ([[PT-RF 02|RF 02]]) | Planejado — classificados, sem padrões |
 | Parsing estruturado do XML ([[PT-RF 04|RF 04]]) | Planejado — hoje é Regex sobre o texto |
 | OCR para documentos escaneados ([[PT-RF 04|RF 04]], [[PT-RF 05|RF 05]]) | Planejado |
 | Caso de uso na camada Application (`ExtractDocumentUseCase`) | Implementado — orquestra o fluxo desde 2026-10-18 |
-| Testes automatizados (`test/`) | Implementado — 11 testes passando em 2026-12-30, com banco isolado |
+| Testes automatizados (`test/`) | Implementado — 79 testes passando em 2026-12-31, com banco isolado |
 | IA para documentos não padronizados / resumos | Ideia futura |
 
 ## Como rodar
@@ -49,7 +49,7 @@ python -m pytest -v                       # testes
 
 > Rode a partir da raiz do projeto: os imports são absolutos. Os caminhos do banco e do log partem de `core/dbPathConfig.py`.
 > Em 2026-10-18 a `.venv` (Python 3.12) tinha `fastapi 0.138`, `uvicorn 0.49`, `python-multipart`, `python-docx`, `odfpy`, `pypdf 6.14` e `pytest 9.1` .
-> Em 2026-12-30, a `.venv` do clone Linux não tinha `pytest`; os testes rodaram num ambiente temporário criado a partir do `requirements.txt`.
+> Em 2026-12-30, a `.venv` do clone Linux não tinha `pytest`; os testes rodaram num ambiente temporário criado a partir do `requirements.txt`. Em 2026-12-31, rodaram com o `pytest` do sistema e os pacotes da `.venv` no `PYTHONPATH`.
 
 ## Mapa das notas
 
@@ -67,10 +67,28 @@ python -m pytest -v                       # testes
 
 ## Problemas conhecidos
 
-Revisados em 2026-12-30.
+Revisados em 2026-12-31.
 
-- Um arquivo com extensão aceita e conteúdo ilegível (ex.: PDF corrompido) ainda responde 500. [PROVÁVEL 2026-12-30]
-- Os uploads não têm limite de tamanho: o conteúdo inteiro vai para a memória. [CONFIRMADO 2026-12-30, lido no código]
+- DANFE em **PDF** é classificado, mas todos os campos saem `null`: os padrões são de tags XML. [CONFIRMADO 2026-12-31]
+- NF-e com prefixo nas tags (`<n:NFe>`) não é reconhecida, e tags com atributos (`<emit xmlns=…>`) ficam sem valor. [CONFIRMADO 2026-12-31]
+- CRLV-e com rótulos diferentes dos esperados (`MARCA / MODELO / VERSÃO`, `ANO FABRICAÇÃO` e `ANO MODELO` separados, `NOME`) perde parte dos campos. O texto do teste era sintético; falta conferir com um documento oficial. [PROVÁVEL 2026-12-31]
+- Um rótulo de CRLV-e sem valor captura a linha seguinte (ex.: `COR:` vazia). [CONFIRMADO 2026-12-31]
+- `nome_socio` devolve só o primeiro sócio. [CONFIRMADO 2026-12-31]
+- A resposta `{}` não diz se o tipo é desconhecido ou só não tem padrões, e o documento é salvo do mesmo jeito. [CONFIRMADO 2026-12-31]
+- A gravação só é segura com um processo: não use `--workers` maior que 1. [CONFIRMADO 2026-12-31]
+- PDF com criptografia AES responde 422, mesmo quando abre sem senha em outros leitores. [CONFIRMADO 2026-12-31]
+- `db.json` e `test2.pdf` estão versionados e têm dados que parecem reais. [CONFIRMADO 2026-12-31]
+
+> [!success] Corrigidos em 2026-12-31 (verificado com `pytest`)
+> - O frontend mostrava respostas de erro como se fossem resultado. A tela nova foi testada no Firefox com a API real e banco temporário.
+> - CORS: ver [[Main (Protheus)|Main]].
+> - Arquivo vazio, corrompido ou com senha responde `422`; acima de 10 MB, `413`.
+> - Um arquivo minúsculo podia travar a API por segundos nas Regex. Leitura e Regex também saíram do event loop.
+> - Uma falha durante a gravação destruía o `db.json`, e envios simultâneos podiam perder documentos.
+> - NF-e de emitente com CPF devolvia o CNPJ do destinatário. A chave de acesso agora também vem do atributo `Id`, e o CNPJ alfanumérico é aceito.
+> - Contratos e textos comuns eram classificados como CRLV-e ou Cartão CNPJ. Ver [[Extrator e Detector]].
+> - Tabelas e cabeçalho de DOCX, títulos de ODT e XML em UTF-16 eram ignorados.
+> - Os campos extraídos (CPF, nomes) não vão mais para o log.
 
 > [!success] Corrigidos em 2026-12-30 (verificado com `pytest`)
 > - Extensão não suportada responde `415` em vez de `500`. Um arquivo sem extensão também: antes passava pelo detector e falhava depois.
@@ -96,7 +114,9 @@ Revisados em 2026-12-30.
 ## Próximos passos sugeridos
 
 1. Implementar os padrões de laudo e contrato, ou removê-los do escopo.
-2. Limitar o tamanho do upload e responder 4xx para arquivo ilegível.
+2. Fazer o parse estruturado do XML ([[PT-RF 04|RF 04]]), que resolve prefixos e atributos nas tags.
+3. Conferir os padrões de CRLV-e com um documento oficial.
+4. Devolver o tipo detectado na resposta (`DocumentOutput` já existe), para o frontend mostrá-lo.
 
 ## Skills e Ferramentas de Desenvolvimento
 

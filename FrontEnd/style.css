@@ -1,158 +1,579 @@
+/* Talão de vias: a branca recebe o arquivo, a amarela traz os dados e a rosa,
+   o erro. O fundo é o papel-carbono, e toda a tinta sobre papel é azul. */
+:root {
+  --carbono: #1d3480;
+  --tinta: #14235a;
+  --branca: #ffffff;
+  --amarela: #ffe07a;
+  --rosa: #ffc4cf;
+  --claro: #dfe6ff;
+
+  /* Cambria/Caladea e Calibri/Carlito têm as mesmas métricas: o layout é igual
+     no Windows e no Linux sem baixar fonte nenhuma. */
+  --titulo: Cambria, Caladea, Charter, Georgia, serif;
+  --texto: Calibri, Carlito, "Gill Sans", "Segoe UI", sans-serif;
+
+  color-scheme: light;
+}
+
 * {
   box-sizing: border-box;
+  margin: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  background: var(--carbono);
 }
 
 body {
-  margin: 0;
+  max-width: 1200px;
   min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 32px;
-  font-family: Arial, Helvetica, sans-serif;
-  background: linear-gradient(135deg, #2e1065 0%, #4c1d95 45%, #6d28d9 100%);
-  color: #211336;
+  margin: 0 auto;
+  padding: 28px 40px 64px;
+  color: var(--tinta);
+  font: 1.125rem/1.45 var(--texto);
 }
 
-.output-box {
-  width: min(100%, 680px);
-  padding: 22px;
-  border: 1px solid #cbb5f6;
-  border-radius: 8px;
-  background: #ffffff;
-  box-shadow: 0 18px 45px rgba(75, 35, 130, 0.2);
+h1,
+h2 {
+  font-family: var(--titulo);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.08;
+  text-wrap: balance;
 }
 
-.output-top {
+:focus-visible {
+  outline: 3px solid var(--tinta);
+  outline-offset: 3px;
+}
+
+h2:focus-visible {
+  outline: none;
+}
+
+.so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.topo {
+  margin-bottom: 36px;
+  color: var(--branca);
+  font: 700 1.5rem/1 var(--titulo);
+}
+
+/* Mesa ------------------------------------------------------------------ */
+
+.mesa {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  gap: 48px 64px;
+  align-items: start;
+}
+
+.mesa.dividida {
+  grid-template-columns: 320px minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  gap: 48px;
+}
+
+.dividida .via-amarela,
+.dividida .via-rosa {
+  grid-area: 1 / 2 / span 2;
+}
+
+.via {
+  position: relative;
+  padding: 40px;
+  border-radius: 3px;
+}
+
+/* Vias ainda presas sob a branca ---------------------------------------- */
+
+.talao {
+  position: relative;
+  z-index: 1;
+}
+
+.talao::before,
+.talao::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 3px;
+  transform-origin: 0 0;
+}
+
+.talao::before {
+  background: var(--rosa);
+  transform: rotate(1.6deg);
+}
+
+.talao::after {
+  background: var(--amarela);
+  transform: rotate(0.8deg);
+}
+
+.com-amarela .talao::after,
+.com-rosa .talao::before {
+  display: none;
+}
+
+.via-branca {
+  z-index: 1;
+  background: var(--branca);
+}
+
+.via-branca h1 {
+  max-width: 15ch;
+  margin-bottom: 32px;
+  font-size: clamp(2.125rem, 4.6vw, 3.5rem);
+}
+
+.dividida .via-branca {
+  padding: 28px;
+}
+
+.dividida .via-branca h1 {
+  display: none;
+}
+
+.arquivo-atual {
+  margin-bottom: 24px;
+  overflow-wrap: anywhere;
+}
+
+.arquivo-atual span,
+.arquivo-atual strong {
+  display: block;
+}
+
+.arquivo-atual strong {
+  font-size: 1.25rem;
+  line-height: 1.25;
+}
+
+.soltar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 18px;
+  gap: 20px;
+  padding: 36px 28px;
+  border: 2px dashed var(--tinta);
+  border-radius: 3px;
+  cursor: pointer;
 }
 
-.output-top p {
-  margin: 0 0 6px;
-  color: #6d28d9;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0;
-  text-transform: uppercase;
-}
-
-.output-top h1 {
-  margin: 0;
-  color: #2e1457;
-  font-size: 22px;
+.soltar-convite {
+  font-size: 1.375rem;
   line-height: 1.2;
 }
 
-.output-top span {
-  flex: 0 0 auto;
-  padding: 6px 10px;
-  border-radius: 999px;
-  background: #eadcff;
-  color: #5b21b6;
-  font-size: 12px;
-  font-weight: 700;
+.dividida .soltar {
+  flex-direction: column;
+  align-items: stretch;
+  padding: 24px 20px;
+  text-align: center;
 }
 
-label {
-  display: block;
-  margin-bottom: 8px;
-  color: #5f4b7a;
-  font-size: 14px;
-  font-weight: 700;
+.dividida .soltar-convite {
+  font-size: 1.125rem;
 }
 
-input[type="file"] {
-  width: 100%;
-  margin-bottom: 18px;
-  padding: 10px;
-  border: 1px solid #bfa7ee;
-  border-radius: 6px;
-  background: #fbf8ff;
-  color: #211336;
+.soltar:hover {
+  background: #eef2ff;
+}
+
+.arrastando .soltar {
+  border-style: solid;
+  background: var(--amarela);
+}
+
+input:focus-visible + .soltar {
+  outline: 3px solid var(--tinta);
+  outline-offset: 4px;
+}
+
+.limites {
+  margin-top: 12px;
+}
+
+.aviso:not(:empty) {
+  margin-top: 20px;
+  padding: 12px 16px;
+  background: var(--rosa);
+  overflow-wrap: anywhere;
+}
+
+.botao {
+  display: inline-block;
+  min-height: 44px;
+  padding: 9px 20px;
+  border: 2px solid var(--tinta);
+  border-radius: 3px;
+  background: var(--tinta);
+  color: var(--branca);
+  font: 700 1.0625rem/1.3 var(--texto);
+  text-align: center;
   cursor: pointer;
 }
 
-input[type="file"]::file-selector-button {
-  margin-right: 12px;
-  padding: 10px 14px;
-  border: 0;
-  border-radius: 6px;
-  background: #7c3aed;
-  color: #ffffff;
-  font-weight: 700;
-  cursor: pointer;
+.botao:hover,
+.soltar:hover .botao {
+  background: #263c8c;
 }
 
-input[type="file"]::file-selector-button:hover {
-  background: #5b21b6;
+.botao-leve {
+  background: transparent;
+  color: var(--tinta);
 }
 
-#api-output {
-  min-height: 320px;
-  max-height: 520px;
-  margin: 0;
-  padding: 18px;
-  overflow: auto;
-  border-radius: 6px;
-  border: 1px solid #cbb5f6;
-  background: #fbf8ff;
-  color: #211336;
-  font-size: 15px;
+.botao-leve:hover {
+  background: var(--tinta);
+  color: var(--branca);
 }
 
-#api-output::selection {
-  background: #c084fc;
-  color: #211336;
+/* Lendo ----------------------------------------------------------------- */
+
+.lendo p {
+  font-size: 1.375rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
 }
 
-.info-grid {
-  display: grid;
+.trilho {
+  height: 10px;
+  margin: 20px 0 28px;
+  overflow: hidden;
+  border: 2px solid var(--tinta);
+  background: linear-gradient(var(--tinta), var(--tinta)) no-repeat 0 0 / 30% 100%;
+  animation: ler 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes ler {
+  to {
+    background-position: 100% 0;
+  }
+}
+
+/* Vias de resposta ------------------------------------------------------- */
+
+.via-amarela,
+.via-rosa {
+  padding-top: 48px;
+  animation: destacar 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* Picote por onde a via foi destacada do talão */
+  -webkit-mask: radial-gradient(circle at 8px 0, #0000 4px, #000 4.5px) 0 0 / 16px 100%;
+  mask: radial-gradient(circle at 8px 0, #0000 4px, #000 4.5px) 0 0 / 16px 100%;
+}
+
+.via-amarela {
+  background: var(--amarela);
+  container: resultado / inline-size;
+}
+
+.via-rosa {
+  background: var(--rosa);
+}
+
+@keyframes destacar {
+  from {
+    transform: translateX(-96px) rotate(-1deg);
+  }
+}
+
+.via-amarela h2,
+.via-rosa h2 {
+  font-size: clamp(1.75rem, 3.4vw, 2.5rem);
+}
+
+.resultado-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 32px;
+  margin-bottom: 28px;
+}
+
+#copiar-tudo {
+  min-width: 8.5rem;
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
   gap: 12px;
 }
 
-.info-item {
-  padding: 14px;
-  border: 1px solid #d8c2ff;
-  border-left: 4px solid #7c3aed;
-  border-radius: 6px;
-  background: #ffffff;
+/* Quadros como os do DANFE: rótulo e valor dentro da mesma moldura */
+.quadros {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  padding: 1px 0 0 1px;
 }
 
-.info-item span {
-  display: block;
-  margin-bottom: 6px;
-  color: #6b5a80;
-  font-size: 14px;
+.quadro {
+  position: relative;
+  grid-column: span var(--colunas, 6);
+  min-width: 0;
+  margin: -1px 0 0 -1px;
+  padding: 8px 12px 12px;
+  border: 1px solid var(--tinta);
+}
+
+.quadro dt {
+  padding-right: calc(3rem + 16px);
+  font-size: 1rem;
+  line-height: 1.3;
+}
+
+.quadro dd {
+  margin-top: 4px;
+  font-size: 1.25rem;
   font-weight: 700;
-  letter-spacing: 0;
+  line-height: 1.25;
+  font-variant-numeric: lining-nums tabular-nums;
+  overflow-wrap: anywhere;
 }
 
-.info-item span::after {
-  content: ":";
+.quadro.destaque dd {
+  font: 700 2rem/1.15 var(--titulo);
 }
 
-.info-item strong {
-  display: block;
-  color: #2e1457;
-  font-size: 18px;
-  line-height: 1.35;
-  word-break: break-word;
+/* Campo sem valor é inutilizado com riscos, como no formulário em papel */
+.quadro.ausente {
+  background: repeating-linear-gradient(-45deg, #14235a38 0 1px, #0000 1px 9px);
 }
 
-@media (max-width: 760px) {
+.quadro.ausente dt {
+  padding-right: 0;
+}
+
+.quadro.ausente dt span,
+.quadro.ausente dd span {
+  background: var(--amarela);
+  box-shadow: 0 0 0 3px var(--amarela);
+}
+
+.quadro.ausente dd {
+  font: italic 400 1.125rem/1.35 var(--texto);
+}
+
+.copiar {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 1rem/1.3 var(--texto);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.copiar:hover {
+  background: var(--tinta);
+  color: var(--branca);
+}
+
+.copiar:focus-visible {
+  outline-offset: -3px;
+}
+
+.copiar.feito {
+  background: var(--tinta);
+  color: var(--branca);
+  text-decoration: none;
+}
+
+.nota {
+  max-width: 62ch;
+  margin-top: 20px;
+}
+
+.vazio {
+  max-width: 58ch;
+}
+
+.vazio ul {
+  margin-top: 16px;
+  padding-left: 1.2em;
+}
+
+.vazio li + li {
+  margin-top: 8px;
+}
+
+.via-rosa p {
+  max-width: 58ch;
+  margin-top: 16px;
+  overflow-wrap: anywhere;
+}
+
+.via-rosa pre {
+  margin-top: 12px;
+  padding: 14px 16px;
+  background: var(--tinta);
+  color: var(--branca);
+  font-size: 1rem;
+  white-space: pre-wrap;
+}
+
+.via-rosa .botao {
+  margin-top: 28px;
+}
+
+/* Documentos aceitos ----------------------------------------------------- */
+
+.aceitos {
+  color: var(--claro);
+}
+
+.aceitos h2 {
+  margin-bottom: 20px;
+  color: var(--branca);
+  font-size: 1.5rem;
+}
+
+.aceitos div + div {
+  margin-top: 16px;
+}
+
+.aceitos dt {
+  color: var(--amarela);
+  font-weight: 700;
+}
+
+.aceitos dd {
+  max-width: 44ch;
+}
+
+@media (max-width: 900px) {
   body {
-    padding: 16px;
+    padding: 20px 20px 48px;
   }
 
-  .output-box {
-    padding: 16px;
+  .topo {
+    margin-bottom: 24px;
   }
 
-  #api-output {
-    min-height: 280px;
+  .mesa,
+  .mesa.dividida {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    gap: 36px;
+  }
+
+  .dividida .via-amarela,
+  .dividida .via-rosa {
+    grid-area: auto;
+  }
+
+  .via-amarela,
+  .via-rosa {
+    scroll-margin-top: 12px;
+  }
+
+  @keyframes destacar {
+    from {
+      transform: translateY(-64px);
+    }
+  }
+}
+
+@media (max-width: 560px) {
+  body {
+    padding-inline: 14px;
+  }
+
+  .via,
+  .dividida .via-branca {
+    padding: 24px 18px;
+  }
+
+  .via-amarela,
+  .via-rosa {
+    padding-top: 32px;
+  }
+
+  .soltar {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 24px 18px;
+    text-align: center;
+  }
+
+  .acoes,
+  .acoes .botao {
+    flex: 1 1 auto;
+  }
+
+}
+
+/* Mede a via, e não a janela: vale também para texto ampliado */
+@container resultado (max-width: 35rem) {
+  .quadro {
+    grid-column: 1 / -1;
+  }
+
+  .quadro:not(.ausente, .destaque) {
+    padding-right: calc(3rem + 28px);
+  }
+
+  .quadro dt {
+    padding-right: 0;
+  }
+
+  .copiar {
+    min-height: 44px;
+    padding-top: 8px;
+  }
+
+  /* Valor grande usa a largura toda, abaixo do botão */
+  .quadro.destaque {
+    padding-right: 12px;
+  }
+
+  .quadro.destaque dd {
+    margin-top: 14px;
+    font-size: 1.5rem;
+  }
+}
+
+/* No toque não há o que arrastar */
+@media (hover: none) and (pointer: coarse) {
+  .soltar-convite {
+    display: none;
+  }
+
+  .soltar {
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+  }
+
+  .trilho {
+    background-size: 100% 100%;
+    opacity: 0.6;
   }
 }

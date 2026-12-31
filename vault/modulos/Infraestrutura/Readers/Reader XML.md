@@ -6,21 +6,23 @@ O objetivo deste arquivo é:
 - ler todo o conteúdo textual
 # Funcionalidade
 
-- `open(path, "rb")` abre o arquivo `.xml` em modo binário, sem interpretar sua estrutura (tags, encoding declarado etc.)
-- `f.read()` lê todo o conteúdo do arquivo como bytes brutos, armazenados em `raw`
-- `raw.decode("utf-8")` tenta converter os bytes para texto usando UTF-8, o encoding mais comum
-- se a decodificação falhar (`UnicodeDecodeError`), o `except` faz fallback para Latin-1 com `errors="ignore"`, descartando caracteres inválidos em vez de lançar erro
-
+- Lê os bytes e decide a codificação: UTF-16 (com ou sem BOM), UTF-8 (com ou sem BOM) e, se falhar, Latin-1
+- Não interpreta a estrutura do XML e nunca recusa um arquivo malformado
 
 ````python
 class XmlReader(FileReader):
-    def extract(self, path: str) -> str:
-        with open(path, "rb") as f:
-            raw = f.read()
-        try:
-            return raw.decode("utf-8")
-        except UnicodeDecodeError:
-            return raw.decode("latin-1", errors="ignore")
+
+    def extract(self, path: str) -> str:
+        raw = Path(path).read_bytes()
+
+        if raw.startswith((b"\xff\xfe", b"\xfe\xff")):
+            return raw.decode("utf-16", errors="ignore")
+        if raw.startswith(b"<\x00"):
+            return raw.decode("utf-16-le", errors="ignore")
+        if raw.startswith(b"\x00<"):
+            return raw.decode("utf-16-be", errors="ignore")
+        try:
+            return raw.decode("utf-8-sig")
+        except UnicodeDecodeError:
+            return raw.decode("latin-1")
 ````
-
-

@@ -54,11 +54,14 @@ Protheus/
 	|     |--OdtReader.py
 	|     |--PdfReader.py
 	|     |--XmlReader.py
+	|     |--ZipXml.py  ← confere DOCX/ODT antes de abrir
 	📁 docs              ← documentação de arquitetura (.md)
 	📁 test
 	|  |--test_api.py
 	|  |--test_db.py
+	|  |--test_detector_extractor.py
 	|  |--test_log.py
+	|  |--test_readers.py
 	|  |--test_use_case.py
 	📁 vault             ← esta documentação (Obsidian); índice em _Protheus
 	|--requirements.txt  ← dependências
