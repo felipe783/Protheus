@@ -11,12 +11,16 @@ Essa classe tem duas responsabilidades principais:
 O método `save(self, document)` persiste um documento no “banco” JSON.
 
 ````python
-	def save(self, document):
-        data = get_db()
-        data["documents"].append(DocumentEntity.fromDomain(document).__dict__)
-        save_db(data)
-	    return document
+    def save(self, document):
+        with _save_lock:
+            data = get_db()
+            data["documents"].append(DocumentEntity.fromDomain(document).__dict__)
+            save_db(data)
+        return document
 ````
+
+> [!warning] Um processo só
+> O `_save_lock` evita que envios simultâneos percam documentos, mas só dentro de um processo. Não rode o `uvicorn` com `--workers` maior que 1.
 
 ### Método `getAll`
 

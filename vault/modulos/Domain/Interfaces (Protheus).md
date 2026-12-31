@@ -6,27 +6,20 @@ Esse Arquivo define uma **classe abstrata**,o objetivo é garantir que qualquer 
 
 Primeiramente é criada a classe `FileReader`, que herda de `ABC` (_Abstract Base Class_), tornando-a uma classe abstrata. 
 - Nela é declarado o método abstrato `extract`, que recebe o caminho do arquivo (`path: str`) e deve retornar uma `string` contendo o conteúdo extraído
-- A partir dessa classe são criadas as classes concretas, como `PdfReader`, `XmlReader` e `DocxReader`, que herdam de `FileReader` e implementam o método `extract` de acordo com as particularidades de cada formato de arquivo.
+- As classes concretas ficam em `infrastructure/readers/` e implementam o `extract` de cada formato.
+- Um conteúdo que não pode ser lido vira `UnreadableFileError`, definida no mesmo arquivo. O controller a converte em `422` sem conhecer as exceções de cada biblioteca.
 - Caso alguma classe herde de `FileReader` e não implemente o método `extract`, o Python impedirá sua instanciação
 
 ````python
+class UnreadableFileError(ValueError):
+    """O arquivo tem uma extensão aceita, mas o conteúdo não pode ser lido."""
+
 class FileReader(ABC):
-    @abstractmethod
-    def extract(self, path: str) -> str:
-        pass
 
-class PdfReader(FileReader):
-    ...
-
-class XmlReader(FileReader):
-    ...
-
-class DocxReader(FileReader):
-    ...
+    @abstractmethod
+    def extract(self, path: str) -> str:
+        """Devolve o texto do arquivo ou levanta UnreadableFileError."""
 ````
-
-> [!note] Classes vazias no mesmo arquivo
-> `PdfReader`, `XmlReader` e `DocxReader` com `...` estão **de fato** em `domain/interfaces/FileReader.py`, duplicando os nomes das implementações reais em `infrastructure/readers/`. Não causam erro porque a [[Factory (Protheus)|Factory]] importa as de `infrastructure`, mas podem confundir.
 
 # Outras interfaces
 

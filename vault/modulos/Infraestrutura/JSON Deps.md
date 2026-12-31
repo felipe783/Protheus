@@ -15,25 +15,26 @@ A função `get_db()` tem como responsabilidade principal garantir o acesso cons
 
 Se o arquivo já existir:
 - abre o arquivo e realiza o parse do conteúdo em JSON;
-- valida se o conteúdo carregado é um `dict`;
+- valida se o conteúdo carregado é um `dict` com uma lista em `"documents"`; outro formato é tratado como banco ilegível;
 - garante que a chave `"documents"` esteja presente na estrutura retornada, assegurando a consistência do formato esperado pela aplicação.
 
 ````python
 def get_db() -> dict:
-    DB_PATH = dbPathConfig.DB_PATH
-    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
-    if not DB_PATH.exists():
-        return {"documents": []}
-    try:
-        with open(DB_PATH, "r", encoding="utf-8") as file:
-            data = json.load(file)
-            
-        if not isinstance(data, dict):
-            return {"documents": []}
-            
-        data.setdefault("documents", [])
-        return data
-    except ValueError: # JSON ou codificação inválidos
+    # Lido a cada chamada para que o monkeypatch de core.dbPathConfig.DB_PATH funcione
+    DB_PATH = dbPathConfig.DB_PATH
+    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+
+    if not DB_PATH.exists():
+        return {"documents": []}
+    try:
+        with open(DB_PATH, "r", encoding="utf-8") as file:
+            data = json.load(file)
+        if not isinstance(data, dict) or not isinstance(data.setdefault("documents", []), list):
+            raise ValueError("formato inesperado")
+        return data
+
+    except ValueError: # JSON, codificação ou formato inválidos
+        # Sem a cópia, o próximo save_db gravaria por cima de todos os documentos
         backup = DB_PATH.with_name(f"{DB_PATH.stem}.corrompido-{datetime.now():%Y%m%d-%H%M%S-%f}.json")
         DB_PATH.replace(backup)
         logging.error(f"Banco ilegível, preservado em {backup}")
@@ -48,15 +49,21 @@ def get_db() -> dict:
 A função `save_db(data: dict)` é responsável por persistir os dados no arquivo JSON, ela:
 - Garante que o diretório onde o arquivo está localizado existe
 >caso não exista, ele é criado automaticamente.
-- Em seguida, o arquivo é aberto em modo de escrita, sobrescrevendo completamente o conteúdo anterior, e os dados recebidos são serializados para o formato JSON e gravados no arquivo
+- Em seguida, grava os dados num arquivo temporário ao lado e só então o troca pelo banco (`os.replace`). Desde 2026-12-31, uma falha no meio (ex.: disco cheio) não destrói o banco atual
 - Por fim registra `INFO` "Salvo com sucesso em <caminho>" (verificado por `test/test_log.py`)
 
 ````python
 def save_db(data: dict) -> None:
-    DB_PATH = dbPathConfig.DB_PATH
-    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
-    with open(DB_PATH, "w", encoding="utf-8") as file:
-        json.dump(data, file, ensure_ascii=False, indent=4, default=str) #Dict -> JSON
+    DB_PATH = dbPathConfig.DB_PATH
+    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+    # Grava ao lado e troca no fim: uma falha no meio não destrói o banco atual
+    temporary = DB_PATH.with_name(f"{DB_PATH.name}.{os.getpid()}.tmp")
+    try:
+        with open(temporary, "w", encoding="utf-8") as file:
+            json.dump(data, file, ensure_ascii=False, indent=4, default=str)
+        os.replace(temporary, DB_PATH)
+    finally:
+        temporary.unlink(missing_ok=True)
     logging.info(f"Salvo com sucesso em {DB_PATH}")
 ````
 

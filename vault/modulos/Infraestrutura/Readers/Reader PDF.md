@@ -12,15 +12,22 @@ O objetivo deste arquivo é:
 - o `if page_text` filtra páginas sem texto, evitando entradas vazias/`None` na lista
 - `"\n".join(text)` junta o texto das páginas válidas em uma única string, separando por quebra de linha
 
+- Um PDF corrompido ou com senha vira `UnreadableFileError`. A criptografia AES exigiria o pacote `cryptography`, que não é dependência do projeto
+
 ````python
 class PdfReader(FileReader):
-    def extract(self, path: str) -> str:
-        reader = PyPdfReader(path)
-        text = []
-        for page in reader.pages:
-            page_text = page.extract_text()
-            if page_text:
-                text.append(page_text)
-        return "\n".join(text)
-````
+    def extract(self, path: str) -> str:
+        try:
+            reader = PyPdfReader(path)
+            text = []
+            for page in reader.pages:
+                page_text = page.extract_text()
 
+                if page_text:
+                    text.append(page_text)
+            return "\n".join(text)
+        except (FileNotDecryptedError, DependencyError) as error: # AES exige a cryptography
+            raise UnreadableFileError("O PDF é protegido por senha ou criptografia.") from error
+        except Exception as error: # um PDF malformado levanta vários tipos além de PyPdfError
+            raise UnreadableFileError("O arquivo PDF está corrompido ou não é um PDF.") from error
+````

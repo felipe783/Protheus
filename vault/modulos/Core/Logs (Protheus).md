@@ -8,11 +8,14 @@ LOG_PATH.parent.mkdir(parents=True, exist_ok=True)  # a pasta não vem no clone
 
 logging.basicConfig(
     filename=LOG_PATH,
-    level=logging.DEBUG,
-    format="%(asctime)s - %(levelname)s - %(message)s",
-    encoding="utf-8"
+    level=logging.DEBUG,
+    format="%(asctime)s - %(levelname)s - %(message)s",
+    encoding="utf-8"
 )
 ````
+
+> [!warning] Dados pessoais
+> Até 2026-12-31 o caso de uso gravava no log os campos extraídos (CPF, nomes). Agora só id, tipo e extensão. O log antigo de cada máquina ainda pode conter esses dados.
 
 Hierarquia dos Níveis 
 
