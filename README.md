@@ -30,7 +30,7 @@ pip install -r requirements.txt
 
 > O `requirements.txt` traz `fastapi`, `uvicorn`, `python-multipart`, `python-docx`, `odfpy` e `pypdf`, além de `pytest` e `httpx` para os testes.
 
-Não há variáveis de ambiente. O banco (`infrastructure/db/db.json`) e o log (`infrastructure/logs/uploads_logs.log`) ficam sempre dentro do projeto. Mesmo assim, rode tudo **a partir da raiz do repositório**, porque os imports são absolutos.
+Não há variáveis de ambiente. O banco (`infrastructure/db/db.json`) e o log (`infrastructure/logs/uploads_logs.log`) ficam sempre dentro do projeto, mas fora do Git. Mesmo assim, rode tudo **a partir da raiz do repositório**, porque os imports são absolutos.
 
 ## Execução
 
@@ -55,7 +55,7 @@ curl -F "file=@test2.pdf" http://127.0.0.1:8000/document/extract
 - **Resposta:** um objeto com os campos extraídos do tipo detectado (ex.: `chave_acesso`, `numero_nota` para NF-e; `cnpj`, `nome_fantasia` para Cartão CNPJ; `placa`, `renavam` para CRLV-e). Campos não encontrados vêm como `null`.
 - **Tipos sem padrões:** um tipo sem padrões Regex (laudo, contrato) ou não reconhecido (`desconhecido`) retorna `{}`.
 - **Erros** (motivo em `detail`): `413` acima de 10 MB, `415` para extensão não suportada, `422` para arquivo vazio, corrompido ou com senha.
-- **Arquivos de exemplo:** `test.xml`, `test2.pdf` e `test3.odt`, na raiz.
+- **Arquivos de exemplo:** `test.xml`, `test2.pdf` e `test3.odt`, na raiz, todos fictícios.
 
 ## Testes
 

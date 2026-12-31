@@ -47,3 +47,6 @@ Thumbs.db
 *.db
 
 *.log
+
+# Banco local: guarda os dados dos documentos enviados
+infrastructure/db/
