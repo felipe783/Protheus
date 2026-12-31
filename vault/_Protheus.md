@@ -77,10 +77,10 @@ Revisados em 2026-12-31.
 - A resposta `{}` não diz se o tipo é desconhecido ou só não tem padrões, e o documento é salvo do mesmo jeito. [CONFIRMADO 2026-12-31]
 - A gravação só é segura com um processo: não use `--workers` maior que 1. [CONFIRMADO 2026-12-31]
 - PDF com criptografia AES responde 422, mesmo quando abre sem senha em outros leitores. [CONFIRMADO 2026-12-31]
-- `db.json` e `test2.pdf` estão versionados e têm dados que parecem reais. [CONFIRMADO 2026-12-31]
 
 > [!success] Corrigidos em 2026-12-31 (verificado com `pytest`)
 > - O frontend mostrava respostas de erro como se fossem resultado. A tela nova foi testada no Firefox com a API real e banco temporário.
+> - O `db.json` saiu do Git (a API cria o arquivo no primeiro envio), e o `test2.pdf` passou a ser fictício. Os antigos continuam no histórico.
 > - CORS: ver [[Main (Protheus)|Main]].
 > - Arquivo vazio, corrompido ou com senha responde `422`; acima de 10 MB, `413`.
 > - Um arquivo minúsculo podia travar a API por segundos nas Regex. Leitura e Regex também saíram do event loop.

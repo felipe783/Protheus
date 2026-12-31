@@ -39,7 +39,7 @@ Protheus/
 	|     |--DocumentUUID.py
 	📁 infrastructure
 	|  |--📁 db
-	|  |  |--db.json
+	|  |  |--db.json      ← criado pela API, fora do Git
 	|  |--📁 logs
 	|  |  |--uploads_logs.log
 	|  |--📁 persistence
