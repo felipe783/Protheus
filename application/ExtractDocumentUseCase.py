@@ -3,6 +3,7 @@ from application.DocumentTypeDetector import DocumentTypeDetector
 from application.DocumentExtractor import DocumentExtractor
 from application.input.DocumentInput import DocumentInput
 from domain.interfaces.DocumentRepository import DocumentRepository
+from domain.interfaces.FileReader import UnreadableFileError
 from domain.interfaces.FileReaderFactory import FileReaderFactory
 from domain.models.Document import Document
 from domain.models.DocumentUUID import DocumentUUID
@@ -25,6 +26,8 @@ class ExtractDocumentUseCase:
     ) -> dict:
 
         extension = DocumentExtensionDetector.detect(filename)
+        if not file_content:
+            raise UnreadableFileError("O arquivo está vazio.")
 
         # Os readers recebem um caminho, então o upload vira um arquivo temporário
         with tempfile.NamedTemporaryFile(delete=False, suffix=extension.value) as tmp:
@@ -58,7 +61,8 @@ class ExtractDocumentUseCase:
             type=documentInput.type,
             extension=documentInput.extension
         )
-        logging.debug(document)
         self.repository.save(document)
+        # Os campos extraídos têm dados pessoais (CPF, nomes) e não vão para o log
+        logging.info(f"Documento {document.id.uuid}: tipo {document.type.value}, extensão {extension.value}")
 
         return extracted_data
